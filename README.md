@@ -139,12 +139,23 @@ Notes:
 
 `test3/sales_filter.py` reads `sales-data.csv` and writes
 `filtered_sales.csv` containing only properties sold for **less than the
-average price per square foot**.
+average price per square foot**, where `price per foot = price / sq__ft`.
 
 ```bash
 cd test3
 python sales_filter.py
 ```
+
+Logic:
+1. Compute `price / sq__ft` for every property.
+2. Average those ratios across all properties with a valid (non-zero)
+   square footage.
+3. Keep only the properties whose price/foot is below that average.
+
+Rows with `sq__ft == 0` have no meaningful price per foot, so they are
+excluded from both the average and the output. With the provided dataset
+(985 rows) this excludes 171 rows; the average price/foot is ≈ 145.67 and
+470 properties fall below it. Uses the Python standard library only.
 
 ---
 
