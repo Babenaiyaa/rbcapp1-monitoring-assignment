@@ -1,0 +1,31 @@
+---
+- name: Get disk usage
+  shell: df -h /
+  register: disk_usage
+
+- name: Show disk usage
+  debug:
+    var: disk_usage.stdout_lines
+
+- name: Extract disk percentage
+  shell: df -h / | awk 'NR==2 {gsub("%","",$5); print $5}'
+  register: disk_percent
+
+- name: Send alert email if usage exceeds 80%
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: your_email@gmail.com
+    password: your_app_password
+    to: your_email@gmail.com
+    subject: "Disk Usage Alert"
+    body: |
+      ALERT!
+
+      Host: {{ inventory_hostname }}
+
+      Disk usage has exceeded 80%.
+
+      Current Usage: {{ disk_percent.stdout }}%
+  when: disk_percent.stdout | int > 80
+  no_log: true

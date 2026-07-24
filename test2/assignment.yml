@@ -1,0 +1,19 @@
+
+- name: RBC Application Monitoring Assignment
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+  tasks:
+
+    - name: Verify installation
+      include_tasks: tasks/verify_install.yml
+      when: action == "verify_install"
+
+    - name: Check disk usage
+      include_tasks: tasks/check_disk.yml
+      when: action == "check-disk"
+
+    - name: Check application status
+      include_tasks: tasks/check_status.yml
+      when: action == "check-status"

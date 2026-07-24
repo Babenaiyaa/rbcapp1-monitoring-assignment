@@ -1,0 +1,26 @@
+---
+# The REST API from TEST1 runs on the monitoring server, not on the
+# httpd/rabbitmq/postgresql hosts. Delegate the call to that single host
+# and run it only once instead of once per inventory host.
+- name: Call Healthcheck API
+  uri:
+    url: http://localhost:8000/healthcheck
+    method: GET
+    return_content: yes
+  register: app_status
+  delegate_to: localhost
+  run_once: true
+
+- name: Display application status
+  debug:
+    var: app_status.json
+  run_once: true
+
+- name: Display application summary
+  debug:
+    msg: |
+      Application Status: {{ app_status.json.application_status }}
+
+      Down Services:
+      {{ app_status.json.down_services | default([]) }}
+  run_once: true

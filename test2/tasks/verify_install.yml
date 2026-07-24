@@ -1,0 +1,11 @@
+---
+- name: Ensure Apache HTTPD is installed
+  package:
+    name: httpd
+    state: present
+  when: "'httpd' in group_names"
+
+- name: Display verification result
+  debug:
+    msg: "Apache HTTPD is installed on {{ inventory_hostname }}"
+  when: "'httpd' in group_names"
